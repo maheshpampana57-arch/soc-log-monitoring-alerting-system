@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOC Log Monitoring & Alerting System</title>
+  <meta name="description" content="A centralized Security Operations Center platform for log ingestion, event processing, alert detection, and real-time dashboard visualization." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR NAVIGATION
+══════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">SOC Monitor</span>
+      <span class="brand-sub">v2.0 · Educational</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#overview" class="nav-item active" id="nav-overview" onclick="showSection('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>Overview</span>
+    </a>
+    <a href="#simulator" class="nav-item" id="nav-simulator" onclick="showSection('simulator')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Attack Simulator</span>
+      <span class="nav-badge" style="background:rgba(255,61,90,0.2);color:#ff3d5a">LIVE</span>
+    </a>
+    <a href="#upload" class="nav-item" id="nav-upload" onclick="showSection('upload')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Log Upload</span>
+    </a>
+    <a href="#events" class="nav-item" id="nav-events" onclick="showSection('events')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Live Events</span>
+      <span class="nav-badge" id="events-badge">0</span>
+    </a>
+    <a href="#alerts" class="nav-item" id="nav-alerts" onclick="showSection('alerts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <span>Alert Center</span>
+      <span class="nav-badge alert-badge" id="alerts-badge">0</span>
+    </a>
+    <a href="#rules" class="nav-item" id="nav-rules" onclick="showSection('rules')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span>Detection Rules</span>
+    </a>
+    <a href="#search" class="nav-item" id="nav-search" onclick="showSection('search')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Search</span>
+    </a>
+    <a href="#intel" class="nav-item" id="nav-intel" onclick="showSection('intel')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+      <span>Threat Intel</span>
+      <span class="nav-badge" style="background:rgba(255,61,90,0.18);color:#ff8c42">NEW</span>
+    </a>
+    <a href="#notebook" class="nav-item" id="nav-notebook" onclick="showSection('notebook')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Analyst Notebook</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="status-indicator">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text">Connecting...</span>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="resetDemo()" style="width:100%;justify-content:center;margin-top:4px" id="reset-btn" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+      Reset Demo
+    </button>
+    <a href="https://github.com/maheshpampana57-arch/soc-log-monitoring-alerting-system" target="_blank" class="ext-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+      View Source on GitHub
+    </a>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════ -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-title" id="topbar-title">Overview</div>
+    <div class="topbar-right">
+      <!-- Theme toggle -->
+      <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+        <svg id="theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <svg id="theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <!-- Live feed ticker -->
+      <div class="live-ticker" id="live-ticker">
+        <span class="ticker-dot"></span>
+        <span class="ticker-text" id="ticker-text">Monitoring active…</span>
+      </div>
+      <div class="auto-refresh-toggle">
+        <label class="toggle-label" for="auto-refresh">Auto Refresh</label>
+        <label class="switch">
+          <input type="checkbox" id="auto-refresh" checked onchange="toggleAutoRefresh(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="time-display" id="time-display"></div>
+    </div>
+  </header>
+
+  <!-- ─────────────────────────────────────
+       SECTION: OVERVIEW
+  ───────────────────────────────────── -->
+  <section class="section active" id="section-overview">
+    <div class="section-header">
+      <h1 class="section-title">Security Overview</h1>
+      <p class="section-subtitle">Real-time security posture and event metrics</p>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card" id="mc-logs">
+        <div class="metric-icon icon-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Total Logs</span>
+          <span class="metric-value" id="m-total-logs">0</span>
+          <span class="metric-change" id="m-total-logs-change">—</span>
+        </div>
+      </div>
+      <div class="metric-card" id="mc-alerts">
+        <div class="metric-icon icon-orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Total Alerts</span>
+          <span class="metric-value" id="m-total-alerts">0</span>
+          <span class="metric-change" id="m-total-alerts-change">—</span>
+        </div>
+      </div>
+      <div class="metric-card" id="mc-critical">
+        <div class="metric-icon icon-red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Critical Events</span>
+          <span class="metric-value" id="m-critical">0</span>
+          <span class="metric-change" id="m-critical-change">—</span>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon icon-yellow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Warnings</span>
+          <span class="metric-value" id="m-warnings">0</span>
+          <span class="metric-change" id="m-warnings-change">—</span>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon icon-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Active Sources</span>
+          <span class="metric-value" id="m-sources">0</span>
+          <span class="metric-change" id="m-sources-change">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-grid">
+      <div class="glass-card chart-card span-2">
+        <div class="card-header">
+          <h3>Event Timeline</h3>
+          <span class="card-badge" id="timeline-badge">Live</span>
+        </div>
+        <div class="chart-container"><canvas id="timelineChart"></canvas></div>
+      </div>
+      <div class="glass-card chart-card">
+        <div class="card-header"><h3>Severity Distribution</h3></div>
+        <div class="chart-container"><canvas id="severityChart"></canvas></div>
+      </div>
+      <div class="glass-card chart-card">
+        <div class="card-header"><h3>Event Types</h3></div>
+        <div class="chart-container"><canvas id="eventTypeChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Recent Alerts Panel -->
+    <div class="glass-card">
+      <div class="card-header">
+        <h3>Recent Alerts</h3>
+        <button class="btn btn-ghost btn-sm" onclick="showSection('alerts')">View All →</button>
+      </div>
+      <div id="recent-alerts-list" class="alerts-mini-list">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <p>No alerts yet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────
+       SECTION: ATTACK SIMULATOR
+  ───────────────────────────────────── -->
+  <section class="section" id="section-simulator">
+    <div class="section-header">
+      <h1 class="section-title">⚡ Attack Simulator</h1>
+      <p class="section-subtitle">Simulate real-world attack patterns and watch the detection engine respond in real time</p>
+    </div>
+
+    <!-- Scenario Cards -->
+    <div class="scenario-grid">
+
+      <div class="scenario-card card-red">
+        <div class="scenario-icon">🔓</div>
+        <div class="scenario-label">CRITICAL</div>
+        <h3 class="scenario-title">Brute Force Attack</h3>
+        <p class="scenario-desc">Injects 12 rapid failed login attempts from a single attacker IP, triggering the Authentication Spike and Brute Force rules simultaneously.</p>
+        <div class="scenario-meta">
+          <span>⏱ ~3 seconds</span>
+          <span>📊 12 events</span>
+          <span>🚨 2 alerts</span>
+        </div>
+        <button class="btn btn-danger" id="btn-brute" onclick="runScenario('bruteforce')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Launch Scenario
+        </button>
+      </div>
+
+      <div class="scenario-card card-orange">
+        <div class="scenario-icon">⚠️</div>
+        <div class="scenario-label">HIGH</div>
+        <h3 class="scenario-title">Credential Spray</h3>
+        <p class="scenario-desc">Simulates a password spray attack — multiple users each receiving 3 failed attempts, staying below single-user thresholds while bypassing naive rate limits.</p>
+        <div class="scenario-meta">
+          <span>⏱ ~4 seconds</span>
+          <span>📊 15 events</span>
+          <span>🚨 3 alerts</span>
+        </div>
+        <button class="btn btn-warning" id="btn-spray" onclick="runScenario('spray')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Launch Scenario
+        </button>
+      </div>
+
+      <div class="scenario-card card-yellow">
+        <div class="scenario-icon">💥</div>
+        <div class="scenario-label">MEDIUM</div>
+        <h3 class="scenario-title">System Error Cascade</h3>
+        <p class="scenario-desc">Floods the system with 22 rapid ERROR events simulating a cascading infrastructure failure — database crash, timeouts, and memory overflow.</p>
+        <div class="scenario-meta">
+          <span>⏱ ~5 seconds</span>
+          <span>📊 22 events</span>
+          <span>🚨 1 alert</span>
+        </div>
+        <button class="btn btn-caution" id="btn-error" onclick="runScenario('errorcascade')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Launch Scenario
+        </button>
+      </div>
+
+      <div class="scenario-card card-green">
+        <div class="scenario-icon">✅</div>
+        <div class="scenario-label">INFO</div>
+        <h3 class="scenario-title">Normal Business Traffic</h3>
+        <p class="scenario-desc">Streams 20 normal activity events — logins, logouts, and typical system messages — generating no alerts. Great for baseline comparison.</p>
+        <div class="scenario-meta">
+          <span>⏱ ~4 seconds</span>
+          <span>📊 20 events</span>
+          <span>🚨 0 alerts</span>
+        </div>
+        <button class="btn btn-success" id="btn-normal" onclick="runScenario('normal')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Launch Scenario
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Scenario Live Log -->
+    <div class="glass-card" style="margin-top:20px">
+      <div class="card-header">
+        <h3>Scenario Event Log</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="card-badge" id="scenario-status">Idle</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearScenarioLog()">Clear</button>
+        </div>
+      </div>
+      <div id="scenario-log" class="scenario-log">
+        <div class="scenario-log-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <p>Select a scenario above to start the simulation</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────
+       SECTION: LOG UPLOAD
+  ───────────────────────────────────── -->
+  <section class="section" id="section-upload">
+    <div class="section-header">
+      <h1 class="section-title">Log Upload</h1>
+      <p class="section-subtitle">Ingest TXT or JSON log files for processing and detection</p>
+    </div>
+
+    <div class="upload-layout">
+      <div class="glass-card upload-card">
+        <div class="drop-zone" id="drop-zone"
+             ondragover="handleDragOver(event)"
+             ondragleave="handleDragLeave(event)"
+             ondrop="handleDrop(event)">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <p class="drop-title">Drag & Drop log files here</p>
+          <p class="drop-sub">or click to browse</p>
+          <p class="drop-hint">Supports <strong>.txt</strong> and <strong>.json</strong> · Max 10 MB</p>
+          <input type="file" id="file-input" accept=".txt,.json,.log" style="display:none" onchange="handleFileSelect(event)" />
+          <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Browse Files
+          </button>
+        </div>
+      </div>
+
+      <div class="upload-side">
+        <div class="glass-card" id="file-info-card" style="display:none">
+          <div class="card-header"><h3>Selected File</h3></div>
+          <div class="file-info">
+            <div class="file-icon-wrap" id="file-icon-wrap"></div>
+            <div class="file-details">
+              <span class="file-name" id="file-name-display"></span>
+              <span class="file-size" id="file-size-display"></span>
+              <span class="file-type" id="file-type-display"></span>
+            </div>
+          </div>
+          <div class="upload-actions">
+            <button class="btn btn-primary" id="upload-btn" onclick="uploadFile()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload & Process
+            </button>
+            <button class="btn btn-ghost" onclick="clearFile()">Clear</button>
+          </div>
+          <div class="progress-wrap" id="progress-wrap" style="display:none">
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <span class="progress-label" id="progress-label">Uploading...</span>
+          </div>
+        </div>
+
+        <div class="glass-card" id="upload-result-card" style="display:none">
+          <div class="card-header"><h3>Processing Result</h3></div>
+          <div id="upload-result-content"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header"><h3>Log Format Guide</h3></div>
+          <div class="format-guide">
+            <p class="format-label">TXT Format (one event per line):</p>
+            <pre class="code-block">2026-06-16 LOGIN_SUCCESS user1
+2026-06-16 LOGIN_FAILED user2
+2026-06-16 LOGIN_FAILED user2
+2026-06-16 ERROR database
+2026-06-16 LOGOUT user1</pre>
+            <p class="format-label" style="margin-top:1rem">JSON Format:</p>
+            <pre class="code-block">[
+  {"timestamp":"2026-06-16","event":"LOGIN_FAILED",
+   "user":"user2","severity":"HIGH"},
+  {"timestamp":"2026-06-16","event":"ERROR",
+   "user":"system","severity":"MEDIUM"}
+]</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────
+       SECTION: LIVE EVENTS
+  ───────────────────────────────────── -->
+  <section class="section" id="section-events">
+    <div class="section-header">
+      <h1 class="section-title">Live Event Viewer</h1>
+      <p class="section-subtitle">Real-time stream of processed security events</p>
+    </div>
+
+    <div class="glass-card">
+      <div class="events-toolbar">
+        <div class="filter-group">
+          <select class="filter-select" id="event-severity-filter" onchange="filterEvents()">
+            <option value="">All Severities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+            <option value="INFO">Info</option>
+          </select>
+          <select class="filter-select" id="event-type-filter" onchange="filterEvents()">
+            <option value="">All Event Types</option>
+            <option value="LOGIN_FAILED">Login Failed</option>
+            <option value="LOGIN_SUCCESS">Login Success</option>
+            <option value="LOGOUT">Logout</option>
+            <option value="ERROR">Error</option>
+            <option value="WARNING">Warning</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <span class="event-count-label">Showing <span id="events-shown">0</span> events</span>
+          <button class="btn btn-ghost btn-sm" onclick="exportEvents()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="refreshEvents()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="events-table" id="events-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Event Type</th>
+              <th>User / Source</th>
+              <th>Severity</th>
+              <th>Raw Log</th>
+            </tr>
+          </thead>
+          <tbody id="events-tbody">
+            <tr class="empty-row"><td colspan="5"><div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <p>Loading events…</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────
+       SECTION: ALERT CENTER
+  ───────────────────────────────────── -->
+  <section class="section" id="section-alerts">
+    <div class="section-header">
+      <h1 class="section-title">Alert Center</h1>
+      <p class="section-subtitle">Security alerts generated by the detection engine — click a status badge to update it</p>
+    </div>
+
+    <div class="alerts-filter-bar glass-card">
+      <div class="filter-group">
+        <select class="filter-select" id="alert-severity-filter" onchange="filterAlerts()">
+          <option value="">All Severities</option>
+          <option value="CRITICAL">Critical</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+        </select>
+        <select class="filter-select" id="alert-status-filter" onchange="filterAlerts()">
+          <option value="">All Statuses</option>
+          <option value="NEW">New</option>
+          <option value="ACKNOWLEDGED">Acknowledged</option>
+          <option value="RESOLVED">Resolved</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="event-count-label"><span id="alerts-shown">0</span> alerts</span>
+        <button class="btn btn-ghost btn-sm" onclick="exportAlerts()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export JSON
+        </button>
+      </div>
+    </div>
+
+    <div id="alerts-container" class="alerts-grid">
+      <div class="glass-card empty-state-card">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <p>No alerts yet. Run a scenario or upload logs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────
+       SECTION: DETECTION RULES
+  ───────────────────────────────────── -->
+  <section class="section" id="section-rules">
+    <div class="section-header">
+      <h1 class="section-title">Detection Rules</h1>
+      <p class="section-subtitle">Active rules evaluated against every ingested event batch</p>
+    </div>
+
+    <div class="rules-grid" id="rules-grid">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Add Custom Rule -->
+    <div class="glass-card" style="margin-top:20px">
+      <div class="card-header"><h3>Add Custom Rule</h3><span class="card-badge">Demo</span></div>
+      <div class="rule-form">
+        <div class="rule-form-row">
+          <div class="form-group">
+            <label class="form-label">Rule Name</label>
+            <input type="text" id="rule-name" class="form-input" placeholder="e.g. Excessive Logouts" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Event Type</label>
+            <select id="rule-event-type" class="filter-select" style="width:100%">
+              <option value="LOGIN_FAILED">LOGIN_FAILED</option>
+              <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+              <option value="LOGOUT">LOGOUT</option>
+              <option value="ERROR">ERROR</option>
+              <option value="WARNING">WARNING</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Threshold</label>
+            <input type="number" id="rule-threshold" class="form-input" value="5" min="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severity</label>
+            <select id="rule-severity" class="filter-select" style="width:100%">
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH" selected>HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:10px">
+          <label class="form-label">Description</label>
+          <input type="text" id="rule-desc" class="form-input" style="width:100%" placeholder="Describe what this rule detects…" />
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="addCustomRule()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Rule
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────
+       SECTION: SEARCH
+  ───────────────────────────────────── -->
+  <section class="section" id="section-search">
+    <div class="section-header">
+      <h1 class="section-title">Search Dashboard</h1>
+      <p class="section-subtitle">Query and filter security events across all sources</p>
+    </div>
+
+    <div class="glass-card search-bar-card">
+      <div class="search-input-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" class="search-input" placeholder="Search events… (e.g. mallory, LOGIN_FAILED, ERROR)" oninput="performSearch()" />
+        <button class="btn btn-ghost btn-sm" onclick="clearSearch()">Clear</button>
+      </div>
+      <div class="search-filters">
+        <select class="filter-select" id="search-severity" onchange="performSearch()">
+          <option value="">Any Severity</option>
+          <option value="CRITICAL">Critical</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
+          <option value="INFO">Info</option>
+        </select>
+        <select class="filter-select" id="search-event-type" onchange="performSearch()">
+          <option value="">Any Event Type</option>
+          <option value="LOGIN_FAILED">Login Failed</option>
+          <option value="LOGIN_SUCCESS">Login Success</option>
+          <option value="LOGOUT">Logout</option>
+          <option value="ERROR">Error</option>
+          <option value="WARNING">Warning</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="card-header">
+        <h3>Search Results</h3>
+        <span class="card-badge" id="search-count">0 results</span>
+      </div>
+      <div class="table-wrap">
+        <table class="events-table">
+          <thead>
+            <tr><th>Timestamp</th><th>Event Type</th><th>User / Source</th><th>Severity</th><th>Raw Log</th></tr>
+          </thead>
+          <tbody id="search-tbody">
+            <tr class="empty-row"><td colspan="5"><div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <p>Enter a search term above to query events.</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+  <!-- ─────────────────────────────────────
+       SECTION: THREAT INTELLIGENCE
+  ───────────────────────────────────── -->
+  <section class="section" id="section-intel">
+    <div class="section-header">
+      <h1 class="section-title">🌐 Threat Intelligence</h1>
+      <p class="section-subtitle">Attacker analysis, IOC summary, and geographic threat heatmap derived from ingested events</p>
+    </div>
+
+    <!-- Top Attackers -->
+    <div class="intel-grid">
+      <div class="glass-card">
+        <div class="card-header">
+          <h3>Top Attackers</h3>
+          <span class="card-badge" id="intel-attacker-count">0 unique</span>
+        </div>
+        <div id="top-attackers-list" class="intel-list"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <h3>Event Velocity</h3>
+          <span class="card-badge">Last 10 min</span>
+        </div>
+        <div class="chart-container" style="height:180px"><canvas id="velocityChart"></canvas></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <h3>IOC Summary</h3>
+          <span class="card-badge" id="ioc-count">0 indicators</span>
+        </div>
+        <div id="ioc-list" class="intel-list"></div>
+      </div>
+    </div>
+
+    <!-- Threat Map -->
+    <div class="glass-card" style="margin-top:20px">
+      <div class="card-header">
+        <h3>Threat Activity Heatmap</h3>
+        <span class="card-badge">24-hour window · Simulated geolocation</span>
+      </div>
+      <div class="threat-map-wrap">
+        <canvas id="threatMapCanvas" width="900" height="380"></canvas>
+        <div class="threat-map-legend">
+          <span class="legend-dot" style="background:#ff3d5a"></span> CRITICAL
+          <span class="legend-dot" style="background:#ff8c42"></span> HIGH
+          <span class="legend-dot" style="background:#ffd166"></span> MEDIUM
+        </div>
+      </div>
+    </div>
+
+    <!-- MITRE ATT&CK Mapping -->
+    <div class="glass-card" style="margin-top:20px">
+      <div class="card-header"><h3>MITRE ATT&CK® Technique Mapping</h3><span class="card-badge">Educational</span></div>
+      <div class="mitre-grid" id="mitre-grid"></div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────
+       SECTION: ANALYST NOTEBOOK
+  ───────────────────────────────────── -->
+  <section class="section" id="section-notebook">
+    <div class="section-header">
+      <h1 class="section-title">📓 Analyst Notebook</h1>
+      <p class="section-subtitle">Document findings, write incident notes, and track investigation status</p>
+    </div>
+
+    <div class="notebook-layout">
+      <!-- Note Editor -->
+      <div class="notebook-editor-col">
+        <div class="glass-card">
+          <div class="card-header">
+            <h3 id="note-editor-title">New Note</h3>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" onclick="clearNote()">Clear</button>
+              <button class="btn btn-primary btn-sm" onclick="saveNote()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Note
+              </button>
+            </div>
+          </div>
+          <div class="note-meta-row">
+            <input type="text" id="note-title" class="form-input" placeholder="Note title…" style="flex:1" />
+            <select id="note-severity" class="filter-select">
+              <option value="INFO">📋 Info</option>
+              <option value="LOW">🟢 Low</option>
+              <option value="MEDIUM">🟡 Medium</option>
+              <option value="HIGH">🟠 High</option>
+              <option value="CRITICAL">🔴 Critical</option>
+            </select>
+            <select id="note-tag" class="filter-select">
+              <option value="Investigation">Investigation</option>
+              <option value="Incident">Incident</option>
+              <option value="False Positive">False Positive</option>
+              <option value="Remediation">Remediation</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <textarea id="note-body" class="note-textarea" placeholder="Write your investigation notes here…
+
+Tip: You can reference alert IDs, usernames, or timestamps.
+Markdown-style formatting is rendered in the preview panel.
+
+Example:
+## Findings
+- User 'mallory' made 5 failed login attempts between 08:01–08:02
+- Possible brute force from internal network
+- Recommended action: lock account and review access logs"></textarea>
+          <div class="note-preview-label">Preview</div>
+          <div id="note-preview" class="note-preview"></div>
+        </div>
+      </div>
+
+      <!-- Saved Notes -->
+      <div class="notebook-list-col">
+        <div class="glass-card" style="height:100%">
+          <div class="card-header">
+            <h3>Saved Notes</h3>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="card-badge" id="note-count">0</span>
+              <button class="btn btn-ghost btn-sm" onclick="exportNotes()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export
+              </button>
+            </div>
+          </div>
+          <div id="notes-list" class="notes-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay" style="display:none">
+  <div class="loading-spinner">
+    <div class="spinner-ring"></div>
+    <p id="loading-text">Processing...</p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
