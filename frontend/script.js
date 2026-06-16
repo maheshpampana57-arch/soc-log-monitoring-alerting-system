@@ -1,11 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════
-   SOC Dashboard — Frontend Logic  (Demo + Live Mode)
-   ▸ Demo Mode  — full in-browser simulation, no backend needed
-   ▸ Live Mode  — connects to Spring Boot at localhost:8080
-   Auto-detects which mode to use on page load.
+   SOC Dashboard — Frontend Logic
+   ▸ Fully browser-native Demo Mode — no backend required
+   ▸ Attack Simulator · Detection Engine · Analyst Notebook
+   ▸ Hosted on GitHub Pages — works everywhere, instantly
 ═══════════════════════════════════════════════════════════════ */
 
-const API_BASE            = 'http://localhost:8080';
 const REFRESH_INTERVAL_MS = 5000;
 
 // ── STATE ──────────────────────────────────────────────────────
@@ -13,7 +12,7 @@ let allEvents    = [];
 let allAlerts    = [];
 let allRules     = [];
 let autoRefresh  = true;
-let demoMode     = false;
+let demoMode     = true;  // Always demo on GitHub Pages
 let refreshTimer = null;
 let scenarioRunning = false;
 let selectedFile = null;
@@ -113,21 +112,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /* ════════════════════════════════════════════════════════════════
-   MODE DETECTION
+   INIT — always Demo Mode (GitHub Pages static hosting)
 ════════════════════════════════════════════════════════════════ */
-async function detectModeAndLoad() {
-  try {
-    const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(2500) });
-    if (res.ok) {
-      demoMode = false;
-      setStatus('online', 'Backend Online');
-      await loadDashboard();
-      return;
-    }
-  } catch (_) {}
-
+function detectModeAndLoad() {
   demoMode = true;
-  setStatus('demo', 'Demo Mode');
+  setStatus('demo', 'Demo Mode · GitHub Pages');
   showDemoBanner();
   loadSeedData();
   document.getElementById('reset-btn').style.display = 'flex';
@@ -140,16 +129,17 @@ function showDemoBanner() {
   banner.id = 'demo-banner';
   banner.style.cssText = `
     position:sticky; top:64px; left:0; right:0; z-index:499;
-    background:linear-gradient(90deg,rgba(255,140,66,0.15),rgba(255,209,102,0.10));
-    border-bottom:1px solid rgba(255,140,66,0.3);
-    padding:9px 24px; font-size:13px; color:#ffd166;
+    background:linear-gradient(90deg,rgba(0,170,255,0.10),rgba(6,214,160,0.07));
+    border-bottom:1px solid rgba(0,170,255,0.2);
+    padding:9px 24px; font-size:13px; color:#00d4ff;
     display:flex; align-items:center; gap:10px; backdrop-filter:blur(10px);`;
   banner.innerHTML = `
-    <span style="font-size:16px;flex-shrink:0">🎭</span>
-    <span><strong>Demo Mode</strong> — Backend not detected. Showing live simulation with realistic data.
-    Run a <a href="#" onclick="showSection('simulator');return false" style="color:#00d4ff;text-decoration:underline">scenario</a>
-    or <a href="#" onclick="showSection('upload');return false" style="color:#00d4ff;text-decoration:underline">upload your own log file</a>.</span>
-    <button onclick="this.parentElement.style.display='none'" style="margin-left:auto;background:none;border:none;color:#ffd166;font-size:18px;cursor:pointer;padding:0 4px">×</button>`;
+    <span style="font-size:16px;flex-shrink:0">🛡️</span>
+    <span><strong>SOC Demo</strong> — Fully interactive security dashboard running live in your browser.
+    Try the <a href="#" onclick="showSection('simulator');return false" style="color:#06d6a0;text-decoration:underline">Attack Simulator</a>,
+    <a href="#" onclick="showSection('upload');return false" style="color:#06d6a0;text-decoration:underline">upload a log file</a>,
+    or explore <a href="#" onclick="showSection('intel');return false" style="color:#06d6a0;text-decoration:underline">Threat Intelligence</a>.</span>
+    <button onclick="this.parentElement.style.display='none'" style="margin-left:auto;background:none;border:none;color:#00d4ff;font-size:18px;cursor:pointer;padding:0 4px">×</button>`;
   main.insertBefore(banner, main.querySelector('.section'));
 }
 
