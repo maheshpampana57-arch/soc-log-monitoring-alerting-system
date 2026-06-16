@@ -1,0 +1,22 @@
+# ═══════════════════════════════════════════════
+# Logstash Settings — SOC Log Monitoring
+# ═══════════════════════════════════════════════
+
+# Pipeline configuration
+path.config: /usr/share/logstash/pipeline
+
+# Node name
+node.name: soc-logstash
+
+# API endpoint
+api.enabled: true
+api.http.host: 0.0.0.0
+api.http.port: 9600
+
+# Performance
+pipeline.workers: 2
+pipeline.batch.size: 125
+pipeline.batch.delay: 50
+
+# Logging
+log.level: warn

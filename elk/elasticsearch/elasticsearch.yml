@@ -1,0 +1,29 @@
+# ══════════════════════════════════════════════════
+# Elasticsearch Configuration — SOC Log Monitoring
+# ══════════════════════════════════════════════════
+
+cluster.name: soc-cluster
+node.name: soc-node-1
+
+# Network
+network.host: 0.0.0.0
+http.port: 9200
+transport.port: 9300
+
+# Discovery — single node for educational setup
+discovery.type: single-node
+
+# ── Security (disabled for educational simplicity) ──
+xpack.security.enabled: false
+xpack.security.http.ssl.enabled: false
+xpack.security.transport.ssl.enabled: false
+
+# ── Performance ─────────────────────────────────────
+# Allow bootstrap checks to pass in Docker
+bootstrap.memory_lock: false
+
+# Index defaults
+action.destructive_requires_name: true
+
+# ── Logging ─────────────────────────────────────────
+logger.level: WARN

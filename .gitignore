@@ -1,0 +1,27 @@
+# Maven
+backend/target/
+*.class
+*.jar
+*.war
+
+# Logs
+*.log
+
+# Docker volumes
+es-data/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Screenshots (optional — commit if needed)
+# screenshots/
+
+# Node (if frontend tooling added later)
+node_modules/

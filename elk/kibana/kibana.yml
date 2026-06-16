@@ -1,0 +1,28 @@
+# ════════════════════════════════════════════════
+# Kibana Configuration — SOC Log Monitoring
+# ════════════════════════════════════════════════
+
+server.name: soc-kibana
+server.host: "0.0.0.0"
+server.port: 5601
+
+# Elasticsearch connection
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+
+# ── Security (disabled to match ES config) ───────
+xpack.security.enabled: false
+
+# ── Monitoring ───────────────────────────────────
+monitoring.enabled: false
+xpack.monitoring.enabled: false
+
+# ── Telemetry (opt-out for educational setup) ────
+telemetry.enabled: false
+telemetry.optIn: false
+
+# ── Logging ──────────────────────────────────────
+logging.root.level: warn
+
+# ── UI Defaults ──────────────────────────────────
+# Set default index pattern prefix
+kibana.index: ".kibana"

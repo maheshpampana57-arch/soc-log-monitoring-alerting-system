@@ -1,0 +1,49 @@
+# ═══════════════════════════════════════════════════════════════════
+# docker-compose.dev.yml — Backend + Elasticsearch only
+# Use for local frontend development (open index.html in browser)
+#
+# Usage:
+#   docker-compose -f docker-compose.dev.yml up
+# ═══════════════════════════════════════════════════════════════════
+
+version: "3.9"
+
+services:
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: soc-elasticsearch-dev
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data-dev:/usr/share/elasticsearch/data
+    networks:
+      - soc-dev
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: soc-backend-dev
+    environment:
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - SPRING_PROFILES_ACTIVE=local
+    ports:
+      - "8080:8080"
+    networks:
+      - soc-dev
+    depends_on:
+      - elasticsearch
+    restart: unless-stopped
+
+volumes:
+  es-data-dev:
+
+networks:
+  soc-dev:
+    driver: bridge
